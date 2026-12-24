@@ -35,10 +35,10 @@ public class DolbyHook implements IXposedHookLoadPackage {
                 for (int i = 0; i < param.args.length; i++) {
                     if (param.args[i] instanceof UserHandle) {
                         UserHandle uh = (UserHandle) param.args[i];
-                        if (uh.getIdentifier() == UserHandle.USER_ALL) {
+                        int id = (Integer) XposedHelpers.callMethod(uh, "getIdentifier");
+                        if (id == -1) { // UserHandle.USER_ALL, hidden API
                             param.args[i] = Process.myUserHandle();
-                            XposedBridge.log("[DolbyHook] registerReceiverAsUser ALL -> "
-                                    + Process.myUserHandle().getIdentifier());
+                            XposedBridge.log("[DolbyHook] registerReceiverAsUser ALL -> current user");
                         }
                     }
                 }
